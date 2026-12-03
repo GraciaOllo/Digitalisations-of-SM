@@ -95,6 +95,10 @@ export class CRMService {
       customerName: customer.name,
       companyId: new Types.ObjectId(companyId),
       customerId: new Types.ObjectId(data.customerId),
+      amountPaid: 0,
+      amountDue: data.total,
+      paymentStatus: 'unpaid',
+      paymentIds: [],
       ...(data.expectedAt ? { expectedAt: new Date(data.expectedAt) } : {}),
     });
   }

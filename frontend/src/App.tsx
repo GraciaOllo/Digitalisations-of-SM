@@ -5,7 +5,7 @@ import {
   LayoutDashboard, FileText, Users, Package, BriefcaseBusiness,
   Globe, ShoppingBag, Menu, X, Bell, Moon, Sun,
   ArrowUpRight, WalletCards, Sparkles, Rocket, MonitorSmartphone,
-  BadgeCheck, TrendingUp, Languages, Check, ClipboardList, UserRound, Save, MessageCircle, CalendarCheck2, ShieldCheck,
+  BadgeCheck, TrendingUp, Languages, Check, ClipboardList, UserRound, Save, MessageCircle, CalendarCheck2, ShieldCheck, PlugZap,
   ImagePlus, Monitor, Smartphone, Palette, Globe2, ExternalLink, Eye
 } from 'lucide-react';
 
@@ -28,6 +28,9 @@ import { api } from './lib/api';
 const BusinessSupportPage = lazy(() => import('./pages/support/BusinessSupportPage'));
 const EcommercePage = lazy(() => import('./pages/ecommerce/EcommercePage'));
 const AdminPage = lazy(() => import('./pages/admin/AdminPage'));
+const WhatsAppSetupPage = lazy(() => import('./pages/integrations/WhatsAppSetupPage'));
+const PaymentsPage = lazy(() => import('./pages/payments/PaymentsPage'));
+const PaymentReturnPage = lazy(() => import('./pages/payments/PaymentReturnPage'));
 
 const nav = [
   { key: 'kodoAdmin', path: '/admin', icon: ShieldCheck, adminOnly: true },
@@ -41,6 +44,8 @@ const nav = [
   { key: 'support', path: '/support', icon: Sparkles },
   { key: 'websites', path: '/websites', icon: Globe },
   { key: 'ecommerce', path: '/ecommerce', icon: ShoppingBag },
+  { key: 'paymentCenter', path: '/payments', icon: WalletCards, paymentCenterOnly: true },
+  { key: 'whatsappIntegration', path: '/settings/whatsapp', icon: PlugZap, companyAdminOnly: true },
 ] as const;
 
 function LanguageToggle({ className = '' }: { className?: string }) {
@@ -568,6 +573,10 @@ function AppLayout() {
     return () => { active = false; };
   }, [accessToken, t]);
 
+  if (location.pathname === '/payments/return') {
+    return <PaymentReturnPage />;
+  }
+
   if (!accessToken || !user) {
     return (
       <Routes>
@@ -578,10 +587,11 @@ function AppLayout() {
     );
   }
 
-  if (location.pathname.startsWith('/payment')) {
+  if (location.pathname.startsWith('/payment/')) {
     return (
       <Routes>
         <Route path="/payment/not-found" element={<PaymentNotFound />} />
+        <Route path="/payments/return" element={<PaymentReturnPage />} />
       </Routes>
     );
   }
@@ -611,7 +621,11 @@ function AppLayout() {
               </div>
 
               <nav className="space-y-1">
-                {nav.filter((item) => !('adminOnly' in item) || user.role === 'super_admin').map(({ key, path, icon: Icon }) => (
+                {nav.filter((item) =>
+                  (!('adminOnly' in item) || user.role === 'super_admin')
+                  && (!('companyAdminOnly' in item) || user.role === 'owner' || user.role === 'admin')
+                  && (!('paymentCenterOnly' in item) || ['owner', 'admin', 'accountant', 'seller'].includes(user.role)),
+                ).map(({ key, path, icon: Icon }) => (
                   <NavLink
                     key={key}
                     to={path}
@@ -682,6 +696,8 @@ function AppLayout() {
                 <Route path="/support" element={<Suspense fallback={<div className="p-6 text-sm text-slate-500">{t('loading')}</div>}><BusinessSupportPage /></Suspense>} />
                 <Route path="/websites" element={<WebsiteCreationPage />} />
                 <Route path="/ecommerce" element={<Suspense fallback={<div className="p-6 text-sm text-slate-500">{t('loading')}</div>}><EcommercePage /></Suspense>} />
+                <Route path="/settings/whatsapp" element={<Suspense fallback={<div className="p-6 text-sm text-slate-500">{t('loading')}</div>}><WhatsAppSetupPage /></Suspense>} />
+                <Route path="/payments" element={<Suspense fallback={<div className="p-6 text-sm text-slate-500">{t('loading')}</div>}><PaymentsPage /></Suspense>} />
                 <Route path="/payment/not-found" element={<PaymentNotFound />} />
               </Routes>
               {profileOpen && <ProfileModal onClose={() => setProfileOpen(false)} />}

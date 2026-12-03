@@ -18,6 +18,7 @@ import { OperationsModule } from './operations/operations.module';
 import { CRMModule } from './crm/crm.module';
 import { HRModule } from './hr/hr.module';
 import { MeetingsModule } from './meetings/meetings.module';
+import { PaymentsModule } from './payments/payments.module';
 
 @Module({
   imports: [
@@ -34,6 +35,7 @@ import { MeetingsModule } from './meetings/meetings.module';
     CRMModule,
     HRModule,
     MeetingsModule,
+    PaymentsModule,
     HealthModule,
   ],
   providers: [

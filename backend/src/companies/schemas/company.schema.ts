@@ -3,6 +3,12 @@ import { HydratedDocument } from 'mongoose';
 
 export type CompanyDocument = HydratedDocument<Company>;
 
+export type EncryptedOrangeMoneyCredentials = {
+  clientId: string;
+  clientSecret: string;
+  merchantKey: string;
+};
+
 @Schema({ timestamps: true })
 export class Company {
   @Prop({ required: true, trim: true }) name!: string;
@@ -10,6 +16,8 @@ export class Company {
   @Prop() email?: string;
   @Prop() phone?: string;
   @Prop({ trim: true }) whatsappPhone?: string;
+  @Prop({ type: Object, select: false })
+  orangeMoneyCredentials?: EncryptedOrangeMoneyCredentials;
   @Prop() address?: string;
   @Prop({ trim: true }) rccmNumber?: string;
   @Prop({ trim: true }) taxpayerId?: string;

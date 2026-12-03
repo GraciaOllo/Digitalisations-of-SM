@@ -44,6 +44,9 @@ export class InvoiceItem {
 
 @Schema({ timestamps: true })
 export class Invoice {
+  createdAt?: Date;
+  updatedAt?: Date;
+
   @Prop({ type: Types.ObjectId, ref: 'Company', required: true, index: true })
   companyId!: Types.ObjectId;
 
@@ -82,6 +85,9 @@ export class Invoice {
 
   @Prop({ default: 0 })
   amountDue!: number;
+
+  @Prop({ type: [Types.ObjectId], default: [] })
+  paymentIds!: Types.ObjectId[];
 
   @Prop({ default: 'XAF' })
   currency!: string;

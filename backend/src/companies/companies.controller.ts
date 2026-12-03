@@ -18,6 +18,47 @@ export class CompaniesController {
     private readonly users: UsersService,
   ) {}
 
+  @Get('current/whatsapp/setup')
+  @Roles(UserRole.OWNER, UserRole.ADMIN)
+  getWhatsAppSetup() {
+    const requiredSettings = [
+      'META_WHATSAPP_APP_ID',
+      'META_WHATSAPP_CONFIG_ID',
+      'META_WHATSAPP_APP_SECRET',
+      'META_WHATSAPP_TOKEN_ENCRYPTION_KEY',
+    ];
+    const missingSettings = requiredSettings.filter((key) => !process.env[key]?.trim());
+    const encryptionKey = process.env.META_WHATSAPP_TOKEN_ENCRYPTION_KEY?.trim() || '';
+    const decodedKey = Buffer.from(encryptionKey, 'base64');
+    const hasValidEncryptionKey =
+      decodedKey.length === 32 &&
+      decodedKey.toString('base64').replace(/=+$/, '') === encryptionKey.replace(/=+$/, '');
+    const invalidSettings = encryptionKey && !hasValidEncryptionKey
+      ? ['META_WHATSAPP_TOKEN_ENCRYPTION_KEY']
+      : [];
+    const metaAppSettings = [
+      'META_WHATSAPP_APP_ID',
+      'META_WHATSAPP_CONFIG_ID',
+      'META_WHATSAPP_APP_SECRET',
+    ];
+    const metaAppConfigured = metaAppSettings.every((key) => !missingSettings.includes(key));
+    const encryptionKeyConfigured =
+      !missingSettings.includes('META_WHATSAPP_TOKEN_ENCRYPTION_KEY') &&
+      !invalidSettings.includes('META_WHATSAPP_TOKEN_ENCRYPTION_KEY');
+    const platformConfigured = missingSettings.length === 0 && invalidSettings.length === 0;
+
+    return {
+      status: platformConfigured ? 'connection_flow_pending' : 'awaiting_platform_setup',
+      platformConfigured,
+      metaAppConfigured,
+      encryptionKeyConfigured,
+      connected: false,
+      canConnect: false,
+      missingSettings,
+      invalidSettings,
+    };
+  }
+
   @Get('directory')
   @Roles(UserRole.SUPER_ADMIN)
   async listDirectory() {

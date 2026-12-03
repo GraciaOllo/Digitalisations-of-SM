@@ -14,6 +14,9 @@ export type CRMOrderDocument = HydratedDocument<CRMOrder>;
 
 @Schema({ timestamps: true })
 export class CRMOrder {
+  createdAt?: Date;
+  updatedAt?: Date;
+
   @Prop({ type: Types.ObjectId, ref: 'Company', required: true, index: true })
   companyId!: Types.ObjectId;
 
@@ -31,6 +34,18 @@ export class CRMOrder {
 
   @Prop({ required: true, min: 0 })
   total!: number;
+
+  @Prop({ default: 0, min: 0 })
+  amountPaid!: number;
+
+  @Prop({ default: 0, min: 0 })
+  amountDue!: number;
+
+  @Prop({ enum: ['unpaid', 'partially_paid', 'paid'], default: 'unpaid' })
+  paymentStatus!: 'unpaid' | 'partially_paid' | 'paid';
+
+  @Prop({ type: [Types.ObjectId], default: [] })
+  paymentIds!: Types.ObjectId[];
 
   @Prop({ enum: CRMOrderStatus, default: CRMOrderStatus.DRAFT })
   status!: CRMOrderStatus;
