@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 import { ArrowLeft, CreditCard, Download, RefreshCw } from "lucide-react";
 import { api } from "../../lib/api";
+import { useAuthStore } from "../../stores/auth.store";
 import WhatsAppShareButton from "../../components/WhatsAppShareButton";
 
 type Invoice = {
@@ -42,6 +43,8 @@ const money = (n: number, locale: string) =>
 export default function LiveInvoiceDetail() {
   const { t, i18n } = useTranslation();
   const { id } = useParams();
+  const user = useAuthStore((state) => state.user);
+  const canCollectPayment = ["owner", "admin", "accountant", "seller"].includes(user?.role || "");
   const [invoice, setInvoice] = useState<Invoice | null>(null);
   const [error, setError] = useState("");
   const [companyWhatsApp, setCompanyWhatsApp] = useState("");
@@ -133,7 +136,7 @@ export default function LiveInvoiceDetail() {
                 type="invoice"
               />
             )}
-            {invoice.type === "invoice" && invoice.status !== "paid" && invoice.status !== "cancelled" && (invoice.amountDue ?? invoice.total) > 0 && (
+            {canCollectPayment && invoice.type === "invoice" && invoice.status !== "paid" && invoice.status !== "cancelled" && (invoice.amountDue ?? invoice.total) > 0 && (
               <button
                 type="button"
                 disabled={creatingPayment}
