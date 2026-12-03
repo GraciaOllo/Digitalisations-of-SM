@@ -4,21 +4,42 @@ import { SwaggerModule, DocumentBuilder } from '@nestjs/swagger';
 import helmet from 'helmet';
 import { AppModule } from './app.module';
 
+function getAllowedFrontendOrigins(): Set<string> {
+  const configuredOrigins = (process.env.FRONTEND_URL || '')
+    .split(',')
+    .map((origin) => origin.trim())
+    .filter(Boolean)
+    .map((origin) => new URL(origin).origin);
+
+  return new Set(configuredOrigins);
+}
+
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   app.use(helmet());
+  const allowedOrigins = getAllowedFrontendOrigins();
+  const isDevelopment = process.env.NODE_ENV !== 'production';
   app.enableCors({
     origin: (
       origin: string | undefined,
       callback: (error: Error | null, allowed?: boolean) => void,
     ) => {
-      const allowed = [
-        process.env.FRONTEND_URL,
-        'http://localhost:5173',
-        'http://127.0.0.1:5173',
-      ].filter(Boolean);
-      if (!origin || allowed.includes(origin)) return callback(null, true);
-      return callback(new Error('Origin not allowed by CORS'));
+      if (!origin) return callback(null, true);
+      if (allowedOrigins.has(origin)) return callback(null, true);
+      if (isDevelopment) {
+        try {
+          const parsed = new URL(origin);
+          if (
+            parsed.protocol === 'http:' &&
+            ['localhost', '127.0.0.1'].includes(parsed.hostname)
+          ) {
+            return callback(null, true);
+          }
+        } catch {
+          return callback(null, false);
+        }
+      }
+      return callback(null, false);
     },
     credentials: true,
   });

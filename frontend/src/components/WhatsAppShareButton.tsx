@@ -21,7 +21,7 @@ const message = `Bonjour ${clientName},\n\nVoici votre ${typeLabel} N° ${docume
 
 const cleanPhone = phone.replace(/\D/g, '');
 const fullPhone = cleanPhone.startsWith('237') ? cleanPhone : `237${cleanPhone}`;
-const url = `https://wa.me/${698062900}?text=${encodeURIComponent(message)}`;
+const url = `https://wa.me/${fullPhone}?text=${encodeURIComponent(message)}`;
 
 return (
 <a

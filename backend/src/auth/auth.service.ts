@@ -40,6 +40,8 @@ export class AuthService {
       throw new UnauthorizedException('Invalid credentials');
     }
     if (!user.isActive) throw new UnauthorizedException('Account disabled');
+    const company = await this.companies.findById(user.companyId.toString());
+    if (!company.isActive) throw new UnauthorizedException('Company account is suspended');
     await this.users.updateLastLogin(user._id.toString());
     return this.tokens(user);
   }
@@ -51,7 +53,9 @@ export class AuthService {
       });
       if (payload.type !== 'refresh') throw new Error();
       const user = await this.users.findById(payload.sub, payload.companyId);
-      if (!user?.refreshTokenHash) throw new Error();
+      if (!user?.isActive || !user.refreshTokenHash) throw new Error();
+      const company = await this.companies.findById(payload.companyId);
+      if (!company.isActive) throw new Error();
       if (!(await bcrypt.compare(refreshToken, user.refreshTokenHash))) throw new Error();
       return this.tokens(user);
     } catch {

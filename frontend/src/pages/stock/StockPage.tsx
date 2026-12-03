@@ -80,14 +80,25 @@ export default function StockPage() {
       setError(e instanceof Error ? e.message : t("error"));
     }
   }
-  async function adjust(id: string, quantity: number) {
-    const value = Number(prompt(t("addQuantityPrompt"), "1"));
-    if (!value) return;
-    await api(`/stock/${id}/adjust`, {
-      method: "POST",
-      body: JSON.stringify({ quantity: value * quantity }),
-    });
-    load();
+  async function adjust(id: string, direction: 1 | -1) {
+    const promptText = direction === 1 ? t("addStockPrompt") : t("removeStockPrompt");
+    const input = window.prompt(promptText, "1");
+    if (input === null) return;
+    const value = Number(input);
+    if (!Number.isInteger(value) || value <= 0) {
+      setError(t("stockQuantityError"));
+      return;
+    }
+    try {
+      setError("");
+      await api(`/stock/${id}/adjust`, {
+        method: "POST",
+        body: JSON.stringify({ quantity: value * direction }),
+      });
+      load();
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : t("error"));
+    }
   }
   const visible = products.filter((p) =>
     `${p.name} ${p.sku || ""} ${p.category || ""}`
@@ -145,58 +156,36 @@ export default function StockPage() {
       {open && (
         <form
           onSubmit={submit}
-          className="grid gap-3 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2 dark:border-slate-800 dark:bg-slate-900"
+          className="grid gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:grid-cols-2 dark:border-slate-800 dark:bg-slate-900"
         >
-          <input
-            required
-            placeholder={t("productName")}
-            value={form.name}
-            onChange={(e) => setForm({ ...form, name: e.target.value })}
-            className="field"
-          />
-          <input
-            placeholder="SKU"
-            value={form.sku}
-            onChange={(e) => setForm({ ...form, sku: e.target.value })}
-            className="field"
-          />
-          <input
-            placeholder={t("category")}
-            value={form.category}
-            onChange={(e) => setForm({ ...form, category: e.target.value })}
-            className="field"
-          />
-          <input
-            type="number"
-            min="0"
-            placeholder={t("initialQuantity")}
-            value={form.quantity}
-            onChange={(e) =>
-              setForm({ ...form, quantity: Number(e.target.value) })
-            }
-            className="field"
-          />
-          <input
-            type="number"
-            min="0"
-            placeholder={t("alertThreshold")}
-            value={form.lowStockThreshold}
-            onChange={(e) =>
-              setForm({ ...form, lowStockThreshold: Number(e.target.value) })
-            }
-            className="field"
-          />
-          <input
-            type="number"
-            min="0"
-            placeholder={t("unitPrice")}
-            value={form.unitPrice}
-            onChange={(e) =>
-              setForm({ ...form, unitPrice: Number(e.target.value) })
-            }
-            className="field"
-          />
-          <button className="rounded-xl bg-slate-900 px-4 py-2 text-sm font-bold text-white">
+          <div className="sm:col-span-2">
+            <h2 className="text-lg font-bold">{t("newProduct")}</h2>
+            <p className="mt-1 text-sm text-slate-500">{t("stockFormIntro")}</p>
+          </div>
+          <label className="space-y-1.5 text-sm font-semibold">{t("productName")}
+            <input required autoFocus value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className="field w-full" placeholder={t("productNameExample")} />
+          </label>
+          <label className="space-y-1.5 text-sm font-semibold">{t("skuLabel")}
+            <input value={form.sku} onChange={(e) => setForm({ ...form, sku: e.target.value })} className="field w-full" placeholder="RIZ-25KG" />
+            <span className="block text-xs font-normal leading-5 text-slate-500">{t("skuHelp")}</span>
+          </label>
+          <label className="space-y-1.5 text-sm font-semibold">{t("category")} <span className="font-normal text-slate-400">({t("optionalField")})</span>
+            <input value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })} className="field w-full" placeholder={t("categoryExample")} />
+            <span className="block text-xs font-normal text-slate-500">{t("categoryHelp")}</span>
+          </label>
+          <label className="space-y-1.5 text-sm font-semibold">{t("initialQuantity")}
+            <input type="number" min="0" step="1" value={form.quantity} onChange={(e) => setForm({ ...form, quantity: Number(e.target.value) })} className="field w-full" />
+            <span className="block text-xs font-normal text-slate-500">{t("initialQuantityHelp")}</span>
+          </label>
+          <label className="space-y-1.5 text-sm font-semibold">{t("alertThreshold")}
+            <input type="number" min="0" step="1" value={form.lowStockThreshold} onChange={(e) => setForm({ ...form, lowStockThreshold: Number(e.target.value) })} className="field w-full" />
+            <span className="block text-xs font-normal text-slate-500">{t("alertThresholdHelp")}</span>
+          </label>
+          <label className="space-y-1.5 text-sm font-semibold">{t("unitPrice")}
+            <input type="number" min="0" step="1" value={form.unitPrice} onChange={(e) => setForm({ ...form, unitPrice: Number(e.target.value) })} className="field w-full" />
+            <span className="block text-xs font-normal text-slate-500">{t("unitPriceHelp")}</span>
+          </label>
+          <button type="submit" className="self-end rounded-xl bg-slate-900 px-4 py-2.5 text-sm font-bold text-white sm:col-span-2">
             {t("createProduct")}
           </button>
         </form>
@@ -252,12 +241,18 @@ export default function StockPage() {
                 </td>
                 <td className="px-5 py-4 text-right">
                   <button
+                    type="button"
+                    title={t("addStock")}
+                    aria-label={`${t("addStock")} ${p.name}`}
                     onClick={() => adjust(p._id, 1)}
                     className="mr-2 rounded-lg bg-emerald-50 px-2 py-1 font-bold text-emerald-700"
                   >
                     +
                   </button>
                   <button
+                    type="button"
+                    title={t("removeStock")}
+                    aria-label={`${t("removeStock")} ${p.name}`}
                     onClick={() => adjust(p._id, -1)}
                     className="rounded-lg bg-red-50 px-2 py-1 font-bold text-red-700"
                   >

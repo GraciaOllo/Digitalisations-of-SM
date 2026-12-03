@@ -84,6 +84,7 @@ export default function InvoiceCreate() {
       )}
       <section className="rounded-2xl border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
         <label className="label">{t("client")}</label>
+        <p className="mt-1 text-xs text-slate-500">{t("invoiceCustomerHelp")}</p>
         <select
           required
           value={customerId}
@@ -114,48 +115,31 @@ export default function InvoiceCreate() {
             <Plus size={16} /> {t("addLine")}
           </button>
         </div>
+        <p className="mb-4 text-sm leading-6 text-slate-500">{t("invoiceLineHelp")}</p>
         <div className="space-y-3">
           {items.map((item, index) => (
-            <div
-              key={index}
-              className="grid gap-2 sm:grid-cols-[1fr_90px_130px_90px_32px]"
-            >
-              <input
-                required
-                placeholder={t("description")}
-                value={item.description}
-                onChange={(e) => update(index, "description", e.target.value)}
-                className="field"
-              />
-              <input
-                required
-                type="number"
-                min="1"
-                value={item.quantity}
-                onChange={(e) => update(index, "quantity", e.target.value)}
-                className="field"
-              />
-              <input
-                required
-                type="number"
-                min="0"
-                value={item.unitPrice}
-                onChange={(e) => update(index, "unitPrice", e.target.value)}
-                className="field"
-              />
-              <input
-                type="number"
-                min="0"
-                value={item.taxRate}
-                onChange={(e) => update(index, "taxRate", e.target.value)}
-                className="field"
-              />
+            <div key={index} className="grid items-start gap-3 rounded-xl border border-slate-100 p-3 dark:border-slate-800 sm:grid-cols-[minmax(0,1fr)_110px_minmax(130px,0.8fr)_100px_32px]">
+              <label className="space-y-1.5 text-xs font-semibold">{t("description")}
+                <input required placeholder={t("lineDescriptionExample")} value={item.description} onChange={(e) => update(index, "description", e.target.value)} className="field w-full" />
+                <span className="block font-normal text-slate-500">{t("lineDescriptionHelp")}</span>
+              </label>
+              <label className="space-y-1.5 text-xs font-semibold">{t("lineQuantity")}
+                <input required type="number" min="1" step="1" value={item.quantity} onChange={(e) => update(index, "quantity", e.target.value)} className="field w-full" />
+              </label>
+              <label className="space-y-1.5 text-xs font-semibold">{t("lineUnitPrice")}
+                <input required type="number" min="0" step="1" value={item.unitPrice} onChange={(e) => update(index, "unitPrice", e.target.value)} className="field w-full" />
+              </label>
+              <label className="space-y-1.5 text-xs font-semibold">{t("lineTax")}
+                <input type="number" min="0" step="0.01" value={item.taxRate} onChange={(e) => update(index, "taxRate", e.target.value)} className="field w-full" />
+                <span className="block font-normal text-slate-500">{t("lineTaxHelp")}</span>
+              </label>
               <button
                 type="button"
                 title={t("delete")}
+                aria-label={`${t("delete")} ${t("lines")} ${index + 1}`}
                 disabled={items.length === 1}
                 onClick={() => setItems(items.filter((_, i) => i !== index))}
-                className="text-slate-400 disabled:opacity-30"
+                className="mt-6 flex h-10 items-center justify-center text-slate-400 disabled:opacity-30"
               >
                 <Trash2 size={17} />
               </button>

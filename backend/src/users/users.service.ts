@@ -69,6 +69,45 @@ export class UsersService {
       .lean();
   }
 
+  async listPlatformCompanyUsers(companyId: string) {
+    return this.userModel.find({
+      companyId: new Types.ObjectId(companyId),
+      isDeleted: false,
+      role: { $ne: UserRole.SUPER_ADMIN },
+    })
+      .select('_id companyId firstName lastName email phone role isActive lastLoginAt createdAt')
+      .sort({ lastName: 1, firstName: 1 })
+      .lean();
+  }
+
+  revokeCompanyRefreshTokens(companyId: string) {
+    return this.userModel.updateMany(
+      { companyId: new Types.ObjectId(companyId), isDeleted: false },
+      { $unset: { refreshTokenHash: 1 } },
+    );
+  }
+
+  async updatePlatformCompanyUser(companyId: string, userId: string, data: {
+    role?: UserRole;
+    isActive?: boolean;
+  }) {
+    const user = await this.userModel.findOneAndUpdate(
+      {
+        _id: new Types.ObjectId(userId),
+        companyId: new Types.ObjectId(companyId),
+        isDeleted: false,
+        role: { $ne: UserRole.SUPER_ADMIN },
+      },
+      {
+        $set: data,
+        ...(data.isActive === false || data.role ? { $unset: { refreshTokenHash: 1 } } : {}),
+      },
+      { new: true, runValidators: true },
+    ).select('_id companyId firstName lastName email phone role isActive lastLoginAt createdAt').lean();
+    if (!user) throw new NotFoundException('Company user not found');
+    return user;
+  }
+
   async getOwnProfile(companyId: string, userId: string) {
     const user = await this.userModel.findOne({
       _id: userId,
