@@ -1,5 +1,6 @@
-const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+// const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
+const API_URL = import.meta.env.VITE_API_URL || 'https://digitalisations-of-sm.vercel.app/';
 export async function api<T>(
   path: string,
   options: RequestInit = {},
