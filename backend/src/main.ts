@@ -9,7 +9,13 @@ function getAllowedFrontendOrigins(): Set<string> {
     .split(',')
     .map((origin) => origin.trim())
     .filter(Boolean)
-    .map((origin) => new URL(origin).origin);
+    .flatMap((origin) => {
+      try {
+        return [new URL(origin).origin];
+      } catch {
+        return [];
+      }
+    });
 
   return new Set(configuredOrigins);
 }
